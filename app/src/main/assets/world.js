@@ -467,6 +467,59 @@ function makeWorld(map,seed=0) {
     }
     verge(loop,0,115,['crystal','bollard','cone','person']);
   }
+  // Coordinates are shared with the ground painter. Keep moving traffic intact.
+  const sites={
+    port:[41,13], bloom:[12,-39], ice:[18,2], mesa:[-44,6],
+    neon:[14,-12], farm:[-22,16], candy:[20,-36], pirate:[-40,20], fort:[46,-5]
+  };
+  const [sx,sz]=sites[id];
+  for(let i=objects.length-1;i>=0;i--) {
+    const o=objects[i];
+    if(!o.drive&&!o.trip&&(o.r<2||o.kind==='palm')&&Math.hypot(o.x-sx,o.z-sz)<6+o.r) objects.splice(i,1);
+  }
+  const place=(kind,x,z,s=1,a=0)=>add(kind,sx+x,sz+z,s,a);
+  if(id==='port') {
+    place('beacon',1,-.65,1.12,-.36);
+    for(let i=0;i<6;i++) place(i%2?'crate':'barrel',-4+i*1.32,2.6,.8,i*.24);
+  } else if(id==='bloom') {
+    place('torii',0,-3.6,.86);
+    for(const s of [-1,1]) {
+      place('cherry',s*4.65,-1.5,.92);
+      place('lantern',s*3,2.75,1.4);
+    }
+  } else if(id==='ice') {
+    place('igloo',-2,-2,.86,.5);
+    place('snowman',2.9,-1.5,1.35);
+    for(let i=0;i<6;i++) place('penguin',i-2,2+.75*Math.sin(i),1,.6*i);
+  } else if(id==='mesa') {
+    place('tent',-2,-2,1.13,.36);
+    place('cart',2.8,-2,.92,-.52);
+    for(let i=0;i<5;i++) place('crystal',i*1.64-3,2+Math.sin(i),.63+i*.09);
+  } else if(id==='neon') {
+    place('rocket',0,0,1.4,-.4);
+    for(let i=0;i<8;i++) place('bollard',5*Math.cos(i*TAU/8),5*Math.sin(i*TAU/8),1.24);
+  } else if(id==='farm') {
+    for(let i=0;i<4;i++) place('hive',i*2.68-4,-2+Math.sin(i),.89+i*.05);
+    group(sx,sz+2.5,8,3,28,['flower']);
+  } else if(id==='candy') {
+    for(let i=0;i<6;i++) place('wafer',4*Math.sin(i*TAU/6),4*Math.cos(i*TAU/6),1.18,i*TAU/6);
+    place('candyTree',0,0,1.48);
+  } else if(id==='pirate') {
+    place('chest',0,0,1.55,-.38);
+    place('palm',3,-3,1.15);
+    place('barrel',-3,1);
+  } else {
+    for(const s of [-1,1]) {
+      place('banner',s*3.7,2,1.42);
+      place('tent',s*3,-2,.96,-s*.5);
+    }
+    place('chest',0,1);
+  }
+  for(let i=0;i<13;i++) {
+    const a=.28+i*.19;
+    const x=sx+Math.cos(a)*5.6,z=sz+Math.sin(a)*5.6;
+    if(clear(x,z,.26)) add(i===6?'star':'coin',x,z);
+  }
   const gates={
     port:[10,0],farm:[0,0],mesa:[-5.4,1],bloom:[0,4.1],
     fort:[1,21],candy:[5.8,10],ice:[0,10],neon:[0,10],pirate:[0,8]
@@ -511,5 +564,5 @@ function makeWorld(map,seed=0) {
     if(inFront && (o.kind==='palm'||o.kind==='tree'||o.kind==='cherry') && Math.abs(o.x-startX)<o.r+1.1) return false;
     return distance(o,spawns[0])>o.r+.57;
   });
-  return {map,objects:inside,tiles,zones,spawns,model,routes,patches,bridges,streets};
+  return {map,objects:inside,tiles,zones,spawns,model,routes,patches,bridges,streets,sx,sz};
 }

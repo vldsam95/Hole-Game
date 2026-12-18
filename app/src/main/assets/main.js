@@ -7,10 +7,12 @@ try {view=new View($('scene'))} catch(error) {$('error').hidden=false;throw erro
 let state='home', game=null, stick=null, aim=null, sparks=[], notice='',noticeUntil=0,nextBoard=0,round=0;
 const keys=new Set();
 function resize() {
+  stick=aim=null;
   view.resize();
   const dpr=Math.min(2,devicePixelRatio);
   $('effects').width=innerWidth*dpr;$('effects').height=innerHeight*dpr;
   fx.setTransform(dpr,0,0,dpr,0,0);
+  if(game && (state==='pause'||state==='end')) view.play(game,0);
 }
 resize();
 window.addEventListener('resize',resize);

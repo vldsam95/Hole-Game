@@ -157,7 +157,9 @@ class View {
   }
   resize() {
     this.width=innerWidth;this.height=innerHeight;
+    const previous=this.ratio;
     this.ratio=this.width/this.height;
+    if(previous && this.span) this.span*=Math.max(1,.76/this.ratio)/Math.max(1,.76/previous);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,this.economy?1:1.65,Math.sqrt((this.economy?850000:2900000)/this.width/this.height)));
     this.renderer.setSize(this.width,this.height,false);
   }
@@ -226,7 +228,9 @@ class View {
     this.eyeX=world.spawns[0].x;this.eyeZ=world.spawns[0].z;this.span=this.spanFor(baseRadius);
   }
   spanFor(r) {
-    return (5.55+7.22*r)*Math.max(1,.76/this.ratio);
+    // Keep the early zoom, then ease toward a fixed view as the hole outgrows the city.
+    const framed=r<=4?r:4+2.35*(1-Math.exp((4-r)/2.35));
+    return (5.55+7.22*framed)*Math.max(1,.76/this.ratio);
   }
   aim(x,z,span,az,pitch,playing=false) {
     this.az=az;

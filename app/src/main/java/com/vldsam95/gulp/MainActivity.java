@@ -1,6 +1,11 @@
 package com.vldsam95.gulp;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.database.ContentObserver;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +22,19 @@ import java.io.IOException;
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private WebView game;
+    private final ContentObserver rotation = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override public void onChange(boolean selfChange) {
+            updateOrientation();
+        }
+    };
+
+    private void updateOrientation() {
+        boolean automatic = Settings.System.getInt(getContentResolver(),
+                Settings.System.ACCELEROMETER_ROTATION, 0) == 1;
+        int orientation = automatic ? ActivityInfo.SCREEN_ORIENTATION_USER
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if (getRequestedOrientation() != orientation) setRequestedOrientation(orientation);
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -92,6 +110,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         game.evaluateJavascript("window.gulpPause && window.gulpPause()", null);
+        getContentResolver().unregisterContentObserver(rotation);
         game.onPause();
         super.onPause();
     }
@@ -99,6 +118,9 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        getContentResolver().registerContentObserver(
+                Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, rotation);
+        updateOrientation();
         game.onResume();
     }
 

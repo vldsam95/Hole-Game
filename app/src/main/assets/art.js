@@ -422,6 +422,41 @@ function buildArt(kind,v=0,theme='port') {
     case 'banner':
       cyl(wood,0,1.26,0,.071,2.52);box(accent,.35,1.97,0,.74,1.1,.18);
       box(sun,.34,2,.1,.32,.32,.06,0,0,Math.PI/4);break;
+    case 'beacon':
+      cyl(navy,0,.23,0,2.05,.46);
+      for(let i=0;i<5;i++) {
+        const r=1.64-i*.15;
+        cyl(i%2?red:white,0,1.1+i*1.3,0,r,1.31,1-.15/r);
+      }
+      box(wood,0,1,1.53,.84,1.7,.23);
+      cyl(navy,0,7,0,1.52,.32);
+      cyl(sun,0,7.85,0,.86,1.4);
+      for(let i=0;i<6;i++) cyl(navy,Math.sin(i*TAU/6),7.85,Math.cos(i*TAU/6),.072,1.5);
+      cyl(red,0,9,0,1.47,1,.08);
+      ball(sun,0,9.6,0,.4,.4,.4);
+      break;
+    case 'rocket':
+      cyl(white,0,2.8,0,1.08,3.6);
+      cyl(red,0,5.55,0,1.08,1.9,.035);
+      cyl(navy,0,.72,0,.84,.75,.72);
+      cyl(navy,0,3.54,1,.57,.2,1,16,Math.PI/2);
+      cyl(mint,0,3.54,1.12,.43,.1,1,16,Math.PI/2);
+      for(const s of [-1,1]) {
+        bevel(red,1.22*s,1.31,0,.61,2.6,.6,0,0,s*.4);
+        box(navy,1.72*s,.14,0,.84,.28,.84);
+      }
+      break;
+    case 'hive':
+      for(let i=0;i<5;i++) cyl(i%2?0xf19420:sun,0,.21+i*.34,0,1-i*i*.033,.42,.94);
+      ball(wood,0,.51,.93,.48,.64,.1);
+      break;
+    case 'wafer':
+      bevel(0xb85a29,0,.25,0,2,.5,1.22);
+      bevel(white,0,.58,0,1.95,.2,1.18);
+      bevel(0xffbf62,0,.83,0,2,.36,1.22);
+      for(let i=-2;i<=2;i++) box(0xdb8336,i*.34,1.01,0,.07,.022,1.12);
+      for(const z of [-.25,.25]) box(0xdb8336,0,1.01,z,1.89,.024,.07);
+      break;
     case 'pagoda':
       for(let i=0;i<3;i++) {
         const d=3.59-i*.54;
